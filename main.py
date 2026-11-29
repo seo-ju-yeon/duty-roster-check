@@ -1,4 +1,3 @@
-import csv
 import tomllib
 from pathlib import Path
 from datetime import date
@@ -16,33 +15,7 @@ from csv_readers import (
     read_requirements,
     read_unavailability,
 )
-
-
-def save_assignment_issues(file_path, issues, schedule_file):
-    """배정 위반 목록을 공통 열 구조의 CSV로 저장한다."""
-    fieldnames = [
-        "rule_id",
-        "file",
-        "nurse_id",
-        "date",
-        "end_date",
-        "shift",
-        "actual",
-        "expected",
-        "reason",
-    ]
-
-    file_path.parent.mkdir(parents=True, exist_ok=True)
-
-    with open(file_path, mode="w", encoding="utf-8", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=fieldnames)
-        writer.writeheader()
-
-        for issue in issues:
-            writer.writerow({
-                "file": str(schedule_file),
-                **issue,
-            })
+from result_writer import save_assignment_issues
 
 
 if __name__ == "__main__":

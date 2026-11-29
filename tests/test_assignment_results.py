@@ -10,7 +10,7 @@ from assignment_checks import (
     check_max_consecutive_work_days,
     check_forbidden_transitions,
 )
-from main import save_assignment_issues
+from result_writer import save_assignment_issues
 
 
 class AssignmentResultsTest(unittest.TestCase):
