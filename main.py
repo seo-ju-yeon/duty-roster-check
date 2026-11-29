@@ -53,7 +53,10 @@ if __name__ == "__main__":
         print("읽은 간호사 데이터 행이 없습니다.")
 
     # 근무표 읽기
-    schedule_path = project_dir / "data" / "fixtures" / "small" / "base" / "schedule.csv"
+    # schedule_path = project_dir / "data" / "fixtures" / "small" / "base" / "schedule.csv"
+    schedule_path = project_dir / "data/fixtures/small/cases/unknown_nurse.csv"
+    # schedule_path = project_dir / "data/fixtures/small/cases/duplicate.csv"
+    # schedule_path = project_dir / "data/fixtures/small/cases/missing.csv"
     # schedule_path = project_dir / "data/fixtures/small/cases/forbidden_transition.csv"
     # schedule_path = project_dir / "data/fixtures/small/cases/consecutive.csv"
     # schedule_path = project_dir / "data/fixtures/small/cases/understaffed.csv"
