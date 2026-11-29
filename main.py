@@ -508,6 +508,47 @@ def check_unavailable_assignments(schedule, unavailability, working_shifts):
     return issues
 
 
+def check_min_staff(schedule, requirements, working_shifts):
+    """입력 검사를 통과한 자료에서 최소 인원 부족 사건을 반환한다."""
+    assigned_nurses = {}
+
+    for row in schedule:
+        if row["shift"] in working_shifts:
+            key = (row["date"], row["shift"])
+
+            if key not in assigned_nurses:
+                assigned_nurses[key] = set()
+
+            assigned_nurses[key].add(row["nurse_id"])
+
+    issues = []
+
+    for requirement in requirements:
+        date_text = requirement["date"]
+        shift = requirement["shift"]
+        key = (date_text, shift)
+
+        actual = len(assigned_nurses.get(key, set()))
+        minimum = int(requirement["min_staff"])
+
+        if actual < minimum:
+            shortage = minimum - actual
+            issues.append({
+                "rule_id": "R_MIN_STAFF",
+                "nurse_id": "",
+                "date": date_text,
+                "shift": shift,
+                "actual": actual,
+                "expected": f">={minimum}",
+                "reason": (
+                    f"최소 {minimum}명이나 실제 {actual}명으로 "
+                    f"{shortage}명 부족합니다."
+                ),
+            })
+
+    return issues
+
+
 if __name__ == "__main__":
     project_dir = Path(__file__).resolve().parent
 
@@ -543,8 +584,9 @@ if __name__ == "__main__":
         print("읽은 간호사 데이터 행이 없습니다.")
 
     # 근무표 읽기
-    # schedule_path = project_dir / "data" / "fixtures" / "small" / "base" / "schedule.csv"
-    schedule_path = project_dir / "data/fixtures/small/cases/unavailable.csv"
+    schedule_path = project_dir / "data" / "fixtures" / "small" / "base" / "schedule.csv"
+    # schedule_path = project_dir / "data/fixtures/small/cases/understaffed.csv"
+    # schedule_path = project_dir / "data/fixtures/small/cases/unavailable.csv"
     schedule = read_schedule(
         schedule_path,
         allowed_shifts,
@@ -607,4 +649,17 @@ if __name__ == "__main__":
         print(
             f"{issue['rule_id']} | {issue['nurse_id']} | "
             f"{issue['date']} | {issue['shift']} | {issue['reason']}"
+        )
+
+    min_staff_issues = check_min_staff(
+        schedule,
+        requirements,
+        working_shifts,
+    )
+
+    print(f"최소 인원 부족 위반 수: {len(min_staff_issues)}")
+    for issue in min_staff_issues:
+        print(
+            f"{issue['rule_id']} | {issue['date']} | "
+            f"{issue['shift']} | {issue['reason']}"
         )
