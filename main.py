@@ -605,6 +605,47 @@ def check_max_consecutive_work_days(
     return issues
 
 
+def check_forbidden_transitions(schedule, forbidden_transitions):
+    """입력 검사를 통과한 근무표에서 금지된 근무 전환을 반환한다."""
+    forbidden_pairs = {
+        tuple(pair) for pair in forbidden_transitions
+    }
+    ordered_rows = sorted(
+        schedule,
+        key=lambda row: (row["nurse_id"], row["date"]),
+    )
+    issues = []
+
+    for previous, current in zip(ordered_rows, ordered_rows[1:]):
+        if previous["nurse_id"] != current["nurse_id"]:
+            continue
+
+        previous_date = date.fromisoformat(previous["date"])
+        current_date = date.fromisoformat(current["date"])
+
+        if current_date - previous_date != timedelta(days=1):
+            continue
+
+        transition = (previous["shift"], current["shift"])
+
+        if transition in forbidden_pairs:
+            transition_text = f"{previous['shift']}->{current['shift']}"
+            issues.append({
+                "rule_id": "R_FORBIDDEN_TRANSITION",
+                "nurse_id": current["nurse_id"],
+                "date": current["date"],
+                "shift": current["shift"],
+                "actual": transition_text,
+                "expected": f"not_{transition_text}",
+                "reason": (
+                    f"전날 {previous['shift']} 다음 날 "
+                    f"{current['shift']}는 금지 전환입니다."
+                ),
+            })
+
+    return issues
+
+
 if __name__ == "__main__":
     project_dir = Path(__file__).resolve().parent
 
@@ -641,6 +682,7 @@ if __name__ == "__main__":
 
     # 근무표 읽기
     schedule_path = project_dir / "data" / "fixtures" / "small" / "base" / "schedule.csv"
+    # schedule_path = project_dir / "data/fixtures/small/cases/forbidden_transition.csv"
     # schedule_path = project_dir / "data/fixtures/small/cases/consecutive.csv"
     # schedule_path = project_dir / "data/fixtures/small/cases/understaffed.csv"
     # schedule_path = project_dir / "data/fixtures/small/cases/unavailable.csv"
@@ -734,4 +776,18 @@ if __name__ == "__main__":
         print(
             f"{issue['rule_id']} | {issue['nurse_id']} | "
             f"{issue['date']} ~ {issue['end_date']} | {issue['reason']}"
+        )
+
+    forbidden_transitions = config["rules"]["forbidden_transitions"]
+
+    transition_issues = check_forbidden_transitions(
+        schedule,
+        forbidden_transitions,
+    )
+
+    print(f"금지 근무 전환 위반 수: {len(transition_issues)}")
+    for issue in transition_issues:
+        print(
+            f"{issue['rule_id']} | {issue['nurse_id']} | "
+            f"{issue['date']} | {issue['actual']} | {issue['reason']}"
         )
