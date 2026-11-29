@@ -646,6 +646,33 @@ def check_forbidden_transitions(schedule, forbidden_transitions):
     return issues
 
 
+def save_assignment_issues(file_path, issues, schedule_file):
+    """배정 위반 목록을 공통 열 구조의 CSV로 저장한다."""
+    fieldnames = [
+        "rule_id",
+        "file",
+        "nurse_id",
+        "date",
+        "end_date",
+        "shift",
+        "actual",
+        "expected",
+        "reason",
+    ]
+
+    file_path.parent.mkdir(parents=True, exist_ok=True)
+
+    with open(file_path, mode="w", encoding="utf-8", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
+        writer.writeheader()
+
+        for issue in issues:
+            writer.writerow({
+                "file": str(schedule_file),
+                **issue,
+            })
+
+
 if __name__ == "__main__":
     project_dir = Path(__file__).resolve().parent
 
@@ -791,3 +818,26 @@ if __name__ == "__main__":
             f"{issue['rule_id']} | {issue['nurse_id']} | "
             f"{issue['date']} | {issue['actual']} | {issue['reason']}"
         )
+
+    assignment_issues = (
+        unavailable_issues
+        + min_staff_issues
+        + consecutive_issues
+        + transition_issues
+    )
+
+    output_path = (
+        project_dir
+        / "outputs"
+        / "small"
+        / f"{schedule_path.stem}_assignment_issues.csv"
+    )
+
+    save_assignment_issues(
+        output_path,
+        assignment_issues,
+        schedule_path.relative_to(project_dir),
+    )
+
+    print(f"전체 배정 위반 사건 수: {len(assignment_issues)}")
+    print(f"배정 위반 결과 저장: {output_path}")

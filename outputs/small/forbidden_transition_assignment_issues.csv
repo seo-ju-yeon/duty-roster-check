@@ -1,0 +1,3 @@
+rule_id,file,nurse_id,date,end_date,shift,actual,expected,reason
+R_MIN_STAFF,data/fixtures/small/cases/forbidden_transition.csv,,2026-11-02,,N,0,>=1,최소 1명이나 실제 0명으로 1명 부족합니다.
+R_FORBIDDEN_TRANSITION,data/fixtures/small/cases/forbidden_transition.csv,N03,2026-11-02,,D,N->D,not_N->D,전날 N 다음 날 D는 금지 전환입니다.
