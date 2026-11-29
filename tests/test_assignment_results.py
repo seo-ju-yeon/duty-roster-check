@@ -4,13 +4,13 @@ import tomllib
 import unittest
 from pathlib import Path
 
-from main import (
+from assignment_checks import (
     check_unavailable_assignments,
     check_min_staff,
     check_max_consecutive_work_days,
     check_forbidden_transitions,
-    save_assignment_issues,
 )
+from main import save_assignment_issues
 
 
 class AssignmentResultsTest(unittest.TestCase):
