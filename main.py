@@ -483,6 +483,31 @@ def read_unavailability(file_path, start_date, end_date, registered_nurse_ids):
     return rows
 
 
+def check_unavailable_assignments(schedule, unavailability, working_shifts):
+    """입력 검사를 통과한 자료에서 근무 불가 날짜 배정 위반을 반환한다."""
+    unavailable_keys = {
+        (row["nurse_id"], row["date"])
+        for row in unavailability
+    }
+    issues = []
+
+    for row in schedule:
+        key = (row["nurse_id"], row["date"])
+
+        if key in unavailable_keys and row["shift"] in working_shifts:
+            issues.append({
+                "rule_id": "R_UNAVAILABLE",
+                "nurse_id": row["nurse_id"],
+                "date": row["date"],
+                "shift": row["shift"],
+                "actual": row["shift"],
+                "expected": "O",
+                "reason": f"근무 불가 날짜에 {row['shift']}가 배정됐습니다.",
+            })
+
+    return issues
+
+
 if __name__ == "__main__":
     project_dir = Path(__file__).resolve().parent
 
@@ -518,7 +543,8 @@ if __name__ == "__main__":
         print("읽은 간호사 데이터 행이 없습니다.")
 
     # 근무표 읽기
-    schedule_path = project_dir / "data" / "fixtures" / "small" / "base" / "schedule.csv"
+    # schedule_path = project_dir / "data" / "fixtures" / "small" / "base" / "schedule.csv"
+    schedule_path = project_dir / "data/fixtures/small/cases/unavailable.csv"
     schedule = read_schedule(
         schedule_path,
         allowed_shifts,
@@ -558,13 +584,7 @@ if __name__ == "__main__":
     if requirements:
         print(f"첫 번째 필요 인원 행: {requirements[0]}")
 
-    # unavailability_path = project_dir / "data/fixtures/small/unavailability.csv"
-    unavailability_path = project_dir / "data/fixtures/small/input_cases/unavailability/duplicate_nurse_date.csv"
-    # unavailability_path = project_dir / "data/fixtures/small/input_cases/unavailability/unknown_nurse.csv"
-    # unavailability_path = project_dir / "data/fixtures/small/input_cases/unavailability/date_before_period.csv"
-    # unavailability_path = project_dir / "data/fixtures/small/input_cases/unavailability/date_after_period.csv"
-    # unavailability_path = project_dir / "data/fixtures/small/input_cases/unavailability/invalid_date.csv"
-    # unavailability_path = project_dir / "data/fixtures/small/input_cases/unavailability/invalid_date_format.csv"
+    unavailability_path = project_dir / "data/fixtures/small/unavailability.csv"
     unavailability = read_unavailability(
         unavailability_path,
         start_date,
@@ -575,3 +595,16 @@ if __name__ == "__main__":
     print(f"읽은 근무 불가 날짜 행 수: {len(unavailability)}")
     if unavailability:
         print(f"첫 번째 근무 불가 날짜 행: {unavailability[0]}")
+
+    unavailable_issues = check_unavailable_assignments(
+        schedule,
+        unavailability,
+        working_shifts,
+    )
+
+    print(f"근무 불가 날짜 배정 위반 수: {len(unavailable_issues)}")
+    for issue in unavailable_issues:
+        print(
+            f"{issue['rule_id']} | {issue['nurse_id']} | "
+            f"{issue['date']} | {issue['shift']} | {issue['reason']}"
+        )
