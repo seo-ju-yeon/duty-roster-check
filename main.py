@@ -549,6 +549,62 @@ def check_min_staff(schedule, requirements, working_shifts):
     return issues
 
 
+def check_max_consecutive_work_days(
+    schedule,
+    working_shifts,
+    max_consecutive_work_days,
+):
+    """입력 검사를 통과한 근무표에서 연속 근무 초과 구간을 반환한다."""
+    work_dates_by_nurse = {}
+
+    for row in schedule:
+        if row["shift"] in working_shifts:
+            nurse_id = row["nurse_id"]
+
+            if nurse_id not in work_dates_by_nurse:
+                work_dates_by_nurse[nurse_id] = []
+
+            work_dates_by_nurse[nurse_id].append(
+                date.fromisoformat(row["date"])
+            )
+
+    issues = []
+
+    for nurse_id in sorted(work_dates_by_nurse):
+        periods = []
+        period = []
+
+        for work_date in sorted(work_dates_by_nurse[nurse_id]):
+            if period and work_date - period[-1] != timedelta(days=1):
+                periods.append(period)
+                period = []
+
+            period.append(work_date)
+
+        if period:
+            periods.append(period)
+
+        for period in periods:
+            actual = len(period)
+
+            if actual > max_consecutive_work_days:
+                issues.append({
+                    "rule_id": "R_MAX_CONSECUTIVE",
+                    "nurse_id": nurse_id,
+                    "date": period[0].isoformat(),
+                    "end_date": period[-1].isoformat(),
+                    "shift": "",
+                    "actual": actual,
+                    "expected": f"<={max_consecutive_work_days}",
+                    "reason": (
+                        f"{actual}일 연속 근무해 "
+                        f"상한 {max_consecutive_work_days}일을 초과했습니다."
+                    ),
+                })
+
+    return issues
+
+
 if __name__ == "__main__":
     project_dir = Path(__file__).resolve().parent
 
@@ -585,6 +641,7 @@ if __name__ == "__main__":
 
     # 근무표 읽기
     schedule_path = project_dir / "data" / "fixtures" / "small" / "base" / "schedule.csv"
+    # schedule_path = project_dir / "data/fixtures/small/cases/consecutive.csv"
     # schedule_path = project_dir / "data/fixtures/small/cases/understaffed.csv"
     # schedule_path = project_dir / "data/fixtures/small/cases/unavailable.csv"
     schedule = read_schedule(
@@ -662,4 +719,19 @@ if __name__ == "__main__":
         print(
             f"{issue['rule_id']} | {issue['date']} | "
             f"{issue['shift']} | {issue['reason']}"
+        )
+
+    max_consecutive_work_days = dataset_config["max_consecutive_work_days"]
+
+    consecutive_issues = check_max_consecutive_work_days(
+        schedule,
+        working_shifts,
+        max_consecutive_work_days,
+    )
+
+    print(f"연속 근무일 초과 위반 수: {len(consecutive_issues)}")
+    for issue in consecutive_issues:
+        print(
+            f"{issue['rule_id']} | {issue['nurse_id']} | "
+            f"{issue['date']} ~ {issue['end_date']} | {issue['reason']}"
         )
