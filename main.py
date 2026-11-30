@@ -34,6 +34,10 @@ if __name__ == "__main__":
 
     # 간호사 목록 읽기
     nurses_path = project_dir / "data" / "fixtures" / "small" / "nurses.csv"
+    # nurses_path = project_dir / "data/fixtures/small/input_cases/nurses/too_many_fields.csv"
+    # nurses_path = project_dir / "data/fixtures/small/input_cases/nurses/too_few_fields.csv"
+    # nurses_path = project_dir / "data/fixtures/small/input_cases/nurses/empty_nurse_id.csv"
+    # nurses_path = project_dir / "data/fixtures/small/input_cases/nurses/duplicate_nurse_id.csv"
     nurses = read_nurses(nurses_path)
 
     expected_nurse_count = dataset_config["nurse_count"]
@@ -53,8 +57,8 @@ if __name__ == "__main__":
         print("읽은 간호사 데이터 행이 없습니다.")
 
     # 근무표 읽기
-    # schedule_path = project_dir / "data" / "fixtures" / "small" / "base" / "schedule.csv"
-    schedule_path = project_dir / "data/fixtures/small/cases/unknown_nurse.csv"
+    schedule_path = project_dir / "data" / "fixtures" / "small" / "base" / "schedule.csv"
+    # schedule_path = project_dir / "data/fixtures/small/cases/unknown_nurse.csv"
     # schedule_path = project_dir / "data/fixtures/small/cases/duplicate.csv"
     # schedule_path = project_dir / "data/fixtures/small/cases/missing.csv"
     # schedule_path = project_dir / "data/fixtures/small/cases/forbidden_transition.csv"
