@@ -72,3 +72,52 @@ class RequirementsInputErrorsTest(unittest.TestCase):
         )
 
         self.assertEqual(len(actual), 9)
+
+    def test_invalid_value_cases(self):
+        cases = [
+            (
+                "empty_min_staff.csv",
+                "입력 오류: 필요 인원 CSV 2번째 줄의 "
+                "필수값이 비어 있습니다: min_staff",
+            ),
+            (
+                "invalid_shift.csv",
+                "입력 오류: 필요 인원 CSV 2번째 줄의 "
+                "허용되지 않은 근무조입니다: 'O' "
+                "(허용값: D, E, N)",
+            ),
+            (
+                "decimal_min_staff.csv",
+                "입력 오류: 필요 인원 CSV 2번째 줄의 "
+                "최소 필요 인원은 0 이상의 정수로 작성해야 합니다: '1.5'",
+            ),
+            (
+                "negative_min_staff.csv",
+                "입력 오류: 필요 인원 CSV 2번째 줄의 "
+                "최소 필요 인원은 0 이상의 정수로 작성해야 합니다: '-1'",
+            ),
+            (
+                "excess_min_staff.csv",
+                "입력 오류: 필요 인원 CSV 2번째 줄의 "
+                "최소 필요 인원이 기준 간호사 수를 초과합니다: "
+                "5명 (기준 간호사 수: 4명)",
+            ),
+        ]
+
+        for filename, expected_message in cases:
+            with self.subTest(filename=filename):
+                path = self.data_dir / "input_cases/requirements" / filename
+
+                with self.assertRaises(ValueError) as caught:
+                    read_requirements(
+                        path,
+                        self.working_shifts,
+                        self.start_date,
+                        self.end_date,
+                        self.nurse_count,
+                    )
+
+                self.assertEqual(
+                    str(caught.exception),
+                    expected_message,
+                )

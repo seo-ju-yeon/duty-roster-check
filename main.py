@@ -80,20 +80,6 @@ if __name__ == "__main__":
         print("읽은 데이터 행이 없습니다.")
 
     requirements_path = project_dir / "data/fixtures/small/requirements.csv"
-    # requirements_path = project_dir / "data/fixtures/small/input_cases/requirements/missing_column.csv"
-    # requirements_path = project_dir / "data/fixtures/small/input_cases/requirements/duplicate_column.csv"
-    # requirements_path = project_dir / "data/fixtures/small/input_cases/requirements/too_many_fields.csv"
-    # requirements_path = project_dir / "data/fixtures/small/input_cases/requirements/too_few_fields.csv"
-    # requirements_path = project_dir / "data/fixtures/small/input_cases/requirements/missing_date_shift.csv"
-    # requirements_path = project_dir / "data/fixtures/small/input_cases/requirements/duplicate_date_shift.csv"
-    # requirements_path = project_dir / "data/fixtures/small/input_cases/requirements/decimal_min_staff.csv"
-    # requirements_path = project_dir / "data/fixtures/small/input_cases/requirements/negative_min_staff.csv"
-    # requirements_path = project_dir / "data/fixtures/small/input_cases/requirements/excess_min_staff.csv"
-    # requirements_path = project_dir / "data/fixtures/small/input_cases/requirements/date_before_period.csv"
-    # requirements_path = project_dir / "data/fixtures/small/input_cases/requirements/date_after_period.csv"
-    # requirements_path = project_dir / "data/fixtures/small/input_cases/requirements/invalid_date.csv"
-    # requirements_path = project_dir / "data/fixtures/small/input_cases/requirements/invalid_date_format.csv"
-    # requirements_path = project_dir / "data/fixtures/small/input_cases/requirements/invalid_shift.csv"
 
     working_shifts = config["rules"]["working_shifts"]
     requirements = read_requirements(
