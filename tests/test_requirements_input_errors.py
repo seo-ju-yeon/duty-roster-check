@@ -118,6 +118,39 @@ class RequirementsInputErrorsTest(unittest.TestCase):
                     expected_message,
                 )
 
+    def test_invalid_key_cases(self):
+        cases = [
+            (
+                "duplicate_date_shift.csv",
+                "입력 오류: 필요 인원 CSV 11번째 줄의 "
+                "날짜·근무조 기록이 중복입니다: 2026-11-01, D "
+                "(첫 기록: 2번째 줄)",
+            ),
+            (
+                "missing_date_shift.csv",
+                "입력 오류: 필요 인원 CSV에 "
+                "2026-11-01의 E 최소 인원 기록이 없습니다.",
+            ),
+        ]
+
+        for filename, expected_message in cases:
+            with self.subTest(filename=filename):
+                path = self.data_dir / "input_cases/requirements" / filename
+
+                with self.assertRaises(ValueError) as caught:
+                    read_requirements(
+                        path,
+                        self.working_shifts,
+                        self.start_date,
+                        self.end_date,
+                        self.nurse_count,
+                    )
+
+                self.assertEqual(
+                    str(caught.exception),
+                    expected_message,
+                )
+
     def test_invalid_value_cases(self):
         cases = [
             (
