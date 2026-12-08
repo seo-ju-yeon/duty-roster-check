@@ -15,7 +15,7 @@ from csv_readers import (
     read_requirements,
     read_unavailability,
 )
-from result_writer import save_assignment_issues
+from result_writer import save_assignment_issues, save_validation_summary
 
 
 if __name__ == "__main__":
@@ -58,10 +58,10 @@ if __name__ == "__main__":
 
     # 근무표 읽기
     schedule_path = project_dir / "data" / "fixtures" / "small" / "base" / "schedule.csv"
+    # schedule_path = project_dir / "data/fixtures/small/cases/forbidden_transition.csv"
     # schedule_path = project_dir / "data/fixtures/small/cases/unknown_nurse.csv"
     # schedule_path = project_dir / "data/fixtures/small/cases/duplicate.csv"
     # schedule_path = project_dir / "data/fixtures/small/cases/missing.csv"
-    # schedule_path = project_dir / "data/fixtures/small/cases/forbidden_transition.csv"
     # schedule_path = project_dir / "data/fixtures/small/cases/consecutive.csv"
     # schedule_path = project_dir / "data/fixtures/small/cases/understaffed.csv"
     # schedule_path = project_dir / "data/fixtures/small/cases/unavailable.csv"
@@ -183,3 +183,23 @@ if __name__ == "__main__":
 
     print(f"전체 배정 위반 사건 수: {len(assignment_issues)}")
     print(f"배정 위반 결과 저장: {output_path}")
+
+    assignment_status = "PASS"
+    if assignment_issues:
+        assignment_status = "FAIL"
+
+    summary = {
+        "schedule_file": str(schedule_path.relative_to(project_dir)),
+        "input_status": "VALID",
+        "input_issue_count": 0,
+        "assignment_status": assignment_status,
+        "assignment_issue_count": len(assignment_issues),
+        "input_error": "",
+    }
+
+    summary_path = output_path.with_name(
+        f"{schedule_path.stem}_summary.csv"
+    )
+
+    save_validation_summary(summary_path, summary)
+    print(f"검사 요약 저장: {summary_path}")

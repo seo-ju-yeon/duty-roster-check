@@ -1,0 +1,2 @@
+schedule_file,input_status,input_issue_count,assignment_status,assignment_issue_count,input_error
+data/fixtures/small/base/schedule.csv,VALID,0,PASS,0,

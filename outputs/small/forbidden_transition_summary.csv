@@ -1,0 +1,2 @@
+schedule_file,input_status,input_issue_count,assignment_status,assignment_issue_count,input_error
+data/fixtures/small/cases/forbidden_transition.csv,VALID,0,FAIL,2,
