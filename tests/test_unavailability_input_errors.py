@@ -85,3 +85,29 @@ class UnavailabilityInputErrorsTest(unittest.TestCase):
         )
 
         self.assertEqual(actual, [])
+
+    def test_missing_required_values(self):
+        cases = [
+            ("empty_nurse_id.csv", "nurse_id"),
+            ("empty_date.csv", "date"),
+        ]
+
+        for filename, missing_column in cases:
+            with self.subTest(filename=filename):
+                with self.assertRaises(ValueError) as caught:
+                    read_unavailability(
+                        self.test_dir / filename,
+                        self.start_date,
+                        self.end_date,
+                        self.registered_nurse_ids,
+                    )
+
+                expected_message = (
+                    "입력 오류: 근무 불가 날짜 CSV 2번째 줄의 "
+                    f"필수값이 비어 있습니다: {missing_column}"
+                )
+
+                self.assertEqual(
+                    str(caught.exception),
+                    expected_message,
+                )
