@@ -63,6 +63,48 @@ class UnavailabilityInputErrorsTest(unittest.TestCase):
                     expected_message,
                 )
 
+    def test_invalid_date_cases(self):
+        cases = [
+            (
+                "invalid_date.csv",
+                "입력 오류: 근무 불가 날짜 CSV 2번째 줄의 "
+                "날짜가 올바르지 않습니다: '2026-11-31' "
+                "(YYYY-MM-DD 형식의 실제 날짜가 필요합니다.)",
+            ),
+            (
+                "invalid_date_format.csv",
+                "입력 오류: 근무 불가 날짜 CSV 2번째 줄의 "
+                "날짜 형식이 YYYY-MM-DD가 아닙니다: '20261102'",
+            ),
+            (
+                "date_before_period.csv",
+                "입력 오류: 근무 불가 날짜 CSV 2번째 줄의 "
+                "날짜가 검사 기간 밖입니다: '2026-10-31' "
+                f"(검사 기간: {self.start_date} ~ {self.end_date})",
+            ),
+            (
+                "date_after_period.csv",
+                "입력 오류: 근무 불가 날짜 CSV 2번째 줄의 "
+                "날짜가 검사 기간 밖입니다: '2026-11-04' "
+                f"(검사 기간: {self.start_date} ~ {self.end_date})",
+            ),
+        ]
+
+        for filename, expected_message in cases:
+            with self.subTest(filename=filename):
+                with self.assertRaises(ValueError) as caught:
+                    read_unavailability(
+                        self.test_dir / filename,
+                        self.start_date,
+                        self.end_date,
+                        self.registered_nurse_ids,
+                    )
+
+                self.assertEqual(
+                    str(caught.exception),
+                    expected_message,
+                )
+
     def test_valid_unavailability(self):
         actual = read_unavailability(
             self.data_dir / "unavailability.csv",
