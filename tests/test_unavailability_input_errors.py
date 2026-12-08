@@ -105,6 +105,36 @@ class UnavailabilityInputErrorsTest(unittest.TestCase):
                     expected_message,
                 )
 
+    def test_unknown_nurse_and_duplicate_cases(self):
+        cases = [
+            (
+                "unknown_nurse.csv",
+                "입력 오류: 근무 불가 날짜 CSV 2번째 줄의 "
+                "간호사 ID가 기준 목록에 없습니다: 'N99'",
+            ),
+            (
+                "duplicate_nurse_date.csv",
+                "입력 오류: 근무 불가 날짜 CSV 3번째 줄의 "
+                "간호사·날짜 기록이 중복입니다: N02, 2026-11-02 "
+                "(첫 기록: 2번째 줄)",
+            ),
+        ]
+
+        for filename, expected_message in cases:
+            with self.subTest(filename=filename):
+                with self.assertRaises(ValueError) as caught:
+                    read_unavailability(
+                        self.test_dir / filename,
+                        self.start_date,
+                        self.end_date,
+                        self.registered_nurse_ids,
+                    )
+
+                self.assertEqual(
+                    str(caught.exception),
+                    expected_message,
+                )
+
     def test_valid_unavailability(self):
         actual = read_unavailability(
             self.data_dir / "unavailability.csv",
