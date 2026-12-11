@@ -19,9 +19,8 @@ from csv_readers import (
 from result_writer import save_assignment_issues, save_validation_summary
 
 
-if __name__ == "__main__":
-    project_dir = Path(__file__).resolve().parent
-
+def run_validation(project_dir, schedule_path, output_dir):
+    """입력·배정 검사를 실행하고, 입력이 유효하면 요약을 반환한다."""
     config_path = project_dir / "config.toml"
     with open(config_path, mode="rb") as file:
         config = tomllib.load(file)
@@ -42,22 +41,11 @@ if __name__ == "__main__":
     # nurses_path = project_dir / "data/fixtures/small/input_cases/nurses/too_few_fields.csv"
     # nurses_path = project_dir / "data/fixtures/small/input_cases/nurses/empty_nurse_id.csv"
     # nurses_path = project_dir / "data/fixtures/small/input_cases/nurses/duplicate_nurse_id.csv"
-    # schedule_path = project_dir / "data" / "fixtures" / "small" / "base" / "schedule.csv"
-    schedule_path = project_dir / "data/fixtures/small/cases/unknown_nurse.csv"
-    # schedule_path = project_dir / "data/fixtures/small/cases/forbidden_transition.csv"
-    # schedule_path = project_dir / "data/fixtures/small/cases/duplicate.csv"
-    # schedule_path = project_dir / "data/fixtures/small/cases/missing.csv"
-    # schedule_path = project_dir / "data/fixtures/small/cases/consecutive.csv"
-    # schedule_path = project_dir / "data/fixtures/small/cases/understaffed.csv"
-    # schedule_path = project_dir / "data/fixtures/small/cases/unavailable.csv"
     requirements_path = project_dir / "data/fixtures/small/requirements.csv"
     unavailability_path = project_dir / "data/fixtures/small/unavailability.csv"
     working_shifts = config["rules"]["working_shifts"]
 
-    summary_path = (
-        project_dir / "outputs" / "small"
-        / f"{schedule_path.stem}_summary.csv"
-    )
+    summary_path = output_dir / f"{schedule_path.stem}_summary.csv"
 
     try:
         # 간호사 목록 읽기
@@ -192,12 +180,7 @@ if __name__ == "__main__":
         + transition_issues
     )
 
-    output_path = (
-        project_dir
-        / "outputs"
-        / "small"
-        / f"{schedule_path.stem}_assignment_issues.csv"
-    )
+    output_path = output_dir / f"{schedule_path.stem}_assignment_issues.csv"
 
     save_assignment_issues(
         output_path,
@@ -223,3 +206,25 @@ if __name__ == "__main__":
 
     save_validation_summary(summary_path, summary)
     print(f"검사 요약 저장: {summary_path}")
+    return summary
+
+
+if __name__ == "__main__":
+    project_dir = Path(__file__).resolve().parent
+
+    # schedule_path = project_dir / "data" / "fixtures" / "small" / "base" / "schedule.csv"
+    schedule_path = project_dir / "data/fixtures/small/cases/unknown_nurse.csv"
+    # schedule_path = project_dir / "data/fixtures/small/cases/forbidden_transition.csv"
+    # schedule_path = project_dir / "data/fixtures/small/cases/duplicate.csv"
+    # schedule_path = project_dir / "data/fixtures/small/cases/missing.csv"
+    # schedule_path = project_dir / "data/fixtures/small/cases/consecutive.csv"
+    # schedule_path = project_dir / "data/fixtures/small/cases/understaffed.csv"
+    # schedule_path = project_dir / "data/fixtures/small/cases/unavailable.csv"
+
+    output_dir = project_dir / "outputs/small"
+
+    run_validation(
+        project_dir,
+        schedule_path,
+        output_dir,
+    )
