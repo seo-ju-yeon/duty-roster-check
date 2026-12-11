@@ -1,3 +1,4 @@
+import csv
 import tomllib
 from pathlib import Path
 from datetime import date
@@ -32,79 +33,102 @@ if __name__ == "__main__":
     start_date = date.fromisoformat(dataset_config["start_date"])
     end_date = date.fromisoformat(dataset_config["end_date"])
 
-    # 간호사 목록 읽기
+    if start_date > end_date:
+        raise ValueError("설정 오류: 검사 시작일이 종료일보다 늦습니다.")
+
+    # 입력 파일 경로
     nurses_path = project_dir / "data" / "fixtures" / "small" / "nurses.csv"
     # nurses_path = project_dir / "data/fixtures/small/input_cases/nurses/too_many_fields.csv"
     # nurses_path = project_dir / "data/fixtures/small/input_cases/nurses/too_few_fields.csv"
     # nurses_path = project_dir / "data/fixtures/small/input_cases/nurses/empty_nurse_id.csv"
     # nurses_path = project_dir / "data/fixtures/small/input_cases/nurses/duplicate_nurse_id.csv"
-    nurses = read_nurses(nurses_path)
-
-    expected_nurse_count = dataset_config["nurse_count"]
-    actual_nurse_count = len(nurses)
-    registered_nurse_ids = {nurse["nurse_id"] for nurse in nurses}
-
-    if actual_nurse_count != expected_nurse_count:
-        raise ValueError(
-            "입력 오류: 간호사 기준 목록의 인원수가 설정과 다릅니다. "
-            f"기준 {expected_nurse_count}명, 실제 {actual_nurse_count}명"
-        )
-
-    print(f"읽은 간호사 행 수: {len(nurses)}")
-    if nurses:
-        print(f"첫 번째 간호사 행: {nurses[0]}")
-    else:
-        print("읽은 간호사 데이터 행이 없습니다.")
-
-    # 근무표 읽기
-    schedule_path = project_dir / "data" / "fixtures" / "small" / "base" / "schedule.csv"
+    # schedule_path = project_dir / "data" / "fixtures" / "small" / "base" / "schedule.csv"
+    schedule_path = project_dir / "data/fixtures/small/cases/unknown_nurse.csv"
     # schedule_path = project_dir / "data/fixtures/small/cases/forbidden_transition.csv"
-    # schedule_path = project_dir / "data/fixtures/small/cases/unknown_nurse.csv"
     # schedule_path = project_dir / "data/fixtures/small/cases/duplicate.csv"
     # schedule_path = project_dir / "data/fixtures/small/cases/missing.csv"
     # schedule_path = project_dir / "data/fixtures/small/cases/consecutive.csv"
     # schedule_path = project_dir / "data/fixtures/small/cases/understaffed.csv"
     # schedule_path = project_dir / "data/fixtures/small/cases/unavailable.csv"
-    schedule = read_schedule(
-        schedule_path,
-        allowed_shifts,
-        start_date,
-        end_date,
-        registered_nurse_ids,
-    )
-
-    print(f"읽은 행 수: {len(schedule)}")
-    if schedule:
-        print(f"첫 번째 행: {schedule[0]}")
-    else:
-        print("읽은 데이터 행이 없습니다.")
-
     requirements_path = project_dir / "data/fixtures/small/requirements.csv"
-
-    working_shifts = config["rules"]["working_shifts"]
-    requirements = read_requirements(
-        requirements_path,
-        working_shifts,
-        start_date,
-        end_date,
-        actual_nurse_count,
-    )
-
-    print(f"읽은 필요 인원 행 수: {len(requirements)}")
-    if requirements:
-        print(f"첫 번째 필요 인원 행: {requirements[0]}")
-
     unavailability_path = project_dir / "data/fixtures/small/unavailability.csv"
-    unavailability = read_unavailability(
-        unavailability_path,
-        start_date,
-        end_date,
-        registered_nurse_ids,
+    working_shifts = config["rules"]["working_shifts"]
+
+    summary_path = (
+        project_dir / "outputs" / "small"
+        / f"{schedule_path.stem}_summary.csv"
     )
 
-    print(f"읽은 근무 불가 날짜 행 수: {len(unavailability)}")
-    if unavailability:
-        print(f"첫 번째 근무 불가 날짜 행: {unavailability[0]}")
+    try:
+        # 간호사 목록 읽기
+        nurses = read_nurses(nurses_path)
+
+        expected_nurse_count = dataset_config["nurse_count"]
+        actual_nurse_count = len(nurses)
+        registered_nurse_ids = {nurse["nurse_id"] for nurse in nurses}
+
+        if actual_nurse_count != expected_nurse_count:
+            raise ValueError(
+                "입력 오류: 간호사 기준 목록의 인원수가 설정과 다릅니다. "
+                f"기준 {expected_nurse_count}명, 실제 {actual_nurse_count}명"
+            )
+
+        print(f"읽은 간호사 행 수: {len(nurses)}")
+        if nurses:
+            print(f"첫 번째 간호사 행: {nurses[0]}")
+        else:
+            print("읽은 간호사 데이터 행이 없습니다.")
+
+        # 근무표 읽기
+        schedule = read_schedule(
+            schedule_path,
+            allowed_shifts,
+            start_date,
+            end_date,
+            registered_nurse_ids,
+        )
+
+        print(f"읽은 행 수: {len(schedule)}")
+        if schedule:
+            print(f"첫 번째 행: {schedule[0]}")
+        else:
+            print("읽은 데이터 행이 없습니다.")
+
+        requirements = read_requirements(
+            requirements_path,
+            working_shifts,
+            start_date,
+            end_date,
+            actual_nurse_count,
+        )
+
+        print(f"읽은 필요 인원 행 수: {len(requirements)}")
+        if requirements:
+            print(f"첫 번째 필요 인원 행: {requirements[0]}")
+
+        unavailability = read_unavailability(
+            unavailability_path,
+            start_date,
+            end_date,
+            registered_nurse_ids,
+        )
+
+        print(f"읽은 근무 불가 날짜 행 수: {len(unavailability)}")
+        if unavailability:
+            print(f"첫 번째 근무 불가 날짜 행: {unavailability[0]}")
+    except (ValueError, OSError, csv.Error) as error:
+        summary = {
+            "schedule_file": str(schedule_path.relative_to(project_dir)),
+            "input_status": "INVALID",
+            "input_issue_count": 1,
+            "assignment_status": "NOT_RUN",
+            "assignment_issue_count": None,
+            "input_error": str(error),
+        }
+
+        save_validation_summary(summary_path, summary)
+        print(f"검사 요약 저장: {summary_path}")
+        raise
 
     unavailable_issues = check_unavailable_assignments(
         schedule,
@@ -196,10 +220,6 @@ if __name__ == "__main__":
         "assignment_issue_count": len(assignment_issues),
         "input_error": "",
     }
-
-    summary_path = output_path.with_name(
-        f"{schedule_path.stem}_summary.csv"
-    )
 
     save_validation_summary(summary_path, summary)
     print(f"검사 요약 저장: {summary_path}")

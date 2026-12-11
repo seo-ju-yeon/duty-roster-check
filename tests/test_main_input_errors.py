@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 
 class MainInputErrorsTest(unittest.TestCase):
-    def test_input_error_skips_assignment_checks_and_save(self):
+    def test_input_error_saves_summary_and_skips_assignment_checks(self):
         project_dir = Path(__file__).resolve().parents[1]
         main_path = project_dir / "main.py"
         data_dir = project_dir / "data/fixtures/small"
@@ -60,6 +60,9 @@ class MainInputErrorsTest(unittest.TestCase):
                     patch(
                         "result_writer.save_assignment_issues"
                     ) as save_result,
+                    patch(
+                        "result_writer.save_validation_summary"
+                    ) as save_summary,
                     redirect_stdout(StringIO()),
                 ):
                     reader_mocks = {
@@ -87,3 +90,11 @@ class MainInputErrorsTest(unittest.TestCase):
                     consecutive_check.assert_not_called()
                     transition_check.assert_not_called()
                     save_result.assert_not_called()
+                    save_summary.assert_called_once()
+                    summary = save_summary.call_args.args[1]
+
+                    self.assertEqual(summary["input_status"], "INVALID")
+                    self.assertEqual(summary["input_issue_count"], 1)
+                    self.assertEqual(summary["assignment_status"], "NOT_RUN")
+                    self.assertIsNone(summary["assignment_issue_count"])
+                    self.assertEqual(summary["input_error"], expected_message)
