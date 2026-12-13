@@ -1,0 +1,2 @@
+case_id,schedule_file,expected_schedule_rows,input_status,input_issue_count,assignment_status,assignment_issue_count
+base,base/schedule.csv,168,VALID,0,PASS,0
