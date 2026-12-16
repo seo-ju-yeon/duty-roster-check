@@ -19,15 +19,27 @@ from csv_readers import (
 from result_writer import save_assignment_issues, save_validation_summary
 
 
-def run_validation(project_dir, schedule_path, output_dir):
-    """입력·배정 검사를 실행하고, 입력이 유효하면 요약을 반환한다."""
+def run_validation(
+    project_dir,
+    schedule_path,
+    output_dir,
+    dataset_name="small",
+):
+    """선택한 데이터셋을 검사하고, 입력이 유효하면 요약을 반환한다."""
     config_path = project_dir / "config.toml"
     with open(config_path, mode="rb") as file:
         config = tomllib.load(file)
 
     allowed_shifts = config["rules"]["allowed_shifts"]
-    # 작은 테스트용 설정 묶음을 가져옴
-    dataset_config = config["datasets"]["small"]
+    # 선택한 데이터셋의 설정을 가져옴
+    datasets = config["datasets"]
+
+    if dataset_name not in datasets:
+        raise ValueError(
+            f"설정 오류: 지원하지 않는 데이터셋입니다: {dataset_name}"
+        )
+
+    dataset_config = datasets[dataset_name]
 
     start_date = date.fromisoformat(dataset_config["start_date"])
     end_date = date.fromisoformat(dataset_config["end_date"])
@@ -35,14 +47,15 @@ def run_validation(project_dir, schedule_path, output_dir):
     if start_date > end_date:
         raise ValueError("설정 오류: 검사 시작일이 종료일보다 늦습니다.")
 
-    # 입력 파일 경로
-    nurses_path = project_dir / "data" / "fixtures" / "small" / "nurses.csv"
+    # 선택한 데이터셋의 기준 CSV 경로
+    data_dir = project_dir / "data" / "fixtures" / dataset_name
+    nurses_path = data_dir / "nurses.csv"
     # nurses_path = project_dir / "data/fixtures/small/input_cases/nurses/too_many_fields.csv"
     # nurses_path = project_dir / "data/fixtures/small/input_cases/nurses/too_few_fields.csv"
     # nurses_path = project_dir / "data/fixtures/small/input_cases/nurses/empty_nurse_id.csv"
     # nurses_path = project_dir / "data/fixtures/small/input_cases/nurses/duplicate_nurse_id.csv"
-    requirements_path = project_dir / "data/fixtures/small/requirements.csv"
-    unavailability_path = project_dir / "data/fixtures/small/unavailability.csv"
+    requirements_path = data_dir / "requirements.csv"
+    unavailability_path = data_dir / "unavailability.csv"
     working_shifts = config["rules"]["working_shifts"]
 
     summary_path = output_dir / f"{schedule_path.stem}_summary.csv"
