@@ -9,4 +9,10 @@ def create_schedule_dataframe(schedule):
         dtype="string",
     )
 
+    schedule_df["date"] = pd.to_datetime(
+        schedule_df["date"],
+        format="%Y-%m-%d",
+        errors="raise",
+    )
+
     return schedule_df
