@@ -132,12 +132,16 @@ def run_validation(
         print(f"검사 요약 저장: {summary_path}")
         raise
 
-    schedule_df = create_schedule_dataframe(schedule)
+    schedule_df = create_schedule_dataframe(
+        schedule,
+        allowed_shifts,
+    )
 
     print(f"분석용 근무표 행·열: {schedule_df.shape}")
     print(f"분석용 근무표 열: {schedule_df.columns.tolist()}")
     print("분석용 근무표 자료형:")
     print(schedule_df.dtypes)
+    print("근무 상태 범주:", schedule_df["shift"].cat.categories.tolist())
     print(schedule_df.head(3))
 
     unavailable_issues = check_unavailable_assignments(
