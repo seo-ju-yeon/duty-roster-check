@@ -17,6 +17,7 @@ from csv_readers import (
     read_unavailability,
 )
 from result_writer import save_assignment_issues, save_validation_summary
+from tabular_analysis import create_schedule_dataframe
 
 
 def run_validation(
@@ -130,6 +131,14 @@ def run_validation(
         save_validation_summary(summary_path, summary)
         print(f"검사 요약 저장: {summary_path}")
         raise
+
+    schedule_df = create_schedule_dataframe(schedule)
+
+    print(f"분석용 근무표 행·열: {schedule_df.shape}")
+    print(f"분석용 근무표 열: {schedule_df.columns.tolist()}")
+    print("분석용 근무표 자료형:")
+    print(schedule_df.dtypes)
+    print(schedule_df.head(3))
 
     unavailable_issues = check_unavailable_assignments(
         schedule,
